@@ -1,0 +1,43 @@
+{
+  "name": "notalexa",
+  "productName": "notalexa",
+  "version": "0.1.0",
+  "description": "Your AI. One key away. A local-first voice assistant that lives in the MacBook notch.",
+  "main": "dist-electron/main.js",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "build:helper": "bash scripts/build-helper.sh",
+    "build:icons": "python3 scripts/make-icons.py",
+    "build:electron": "node scripts/build-electron.mjs",
+    "build:renderer": "vite build",
+    "build": "npm run build:helper && npm run build:renderer && npm run build:electron",
+    "package": "npm run build && node scripts/package.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "setup:models": "bash scripts/setup-models.sh",
+    "start": "electron .",
+    "selftest": "npm run build && electron . --selftest=\"$NOTALEXA_WAV\" --selftest-quit"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^5.2.0",
+    "electron": "^39.8.10",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2",
+    "vite": "^7.3.8",
+    "vitest": "^3.2.7"
+  },
+  "author": "notalexa",
+  "engines": {
+    "node": ">=20"
+  }
+}

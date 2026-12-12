@@ -1,0 +1,59 @@
+/* notalexa design tokens */
+:root {
+  --font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', sans-serif;
+  --mono: ui-monospace, 'SF Mono', Menlo, monospace;
+
+  /* island (always dark — it extends the hardware notch) */
+  --island-bg: #000;
+  --island-text: rgba(255, 255, 255, 0.94);
+  --island-text-2: rgba(255, 255, 255, 0.56);
+  --island-text-3: rgba(255, 255, 255, 0.36);
+  --island-line: rgba(255, 255, 255, 0.08);
+  --island-fill: rgba(255, 255, 255, 0.1);
+  --island-fill-hover: rgba(255, 255, 255, 0.16);
+
+  --accent-1: #7dd3fc;
+  --accent-2: #a78bfa;
+  --accent-3: #f0abfc;
+  --accent-gradient: linear-gradient(120deg, var(--accent-1), var(--accent-2) 45%, var(--accent-3));
+  --danger: #ff6b6b;
+  --ok: #34d399;
+  --warn: #fbbf24;
+
+  --spring: cubic-bezier(0.32, 0.72, 0, 1);
+  --spring-out: cubic-bezier(0.5, 0, 0.75, 0);
+  --ease: cubic-bezier(0.25, 0.1, 0.25, 1);
+
+  /* settings window (follows system appearance) */
+  --bg: transparent;
+  --panel: rgba(255, 255, 255, 0.72);
+  --panel-solid: #ffffff;
+  --text: #1d1d1f;
+  --text-2: #6e6e73;
+  --text-3: #a1a1a6;
+  --line: rgba(0, 0, 0, 0.08);
+  --control: rgba(0, 0, 0, 0.05);
+  --control-hover: rgba(0, 0, 0, 0.08);
+  --focus: #0a84ff;
+  --sidebar-active: rgba(0, 0, 0, 0.07);
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --panel: rgba(30, 30, 32, 0.72);
+    --panel-solid: #1c1c1e;
+    --text: #f5f5f7;
+    --text-2: #a1a1a6;
+    --text-3: #6e6e73;
+    --line: rgba(255, 255, 255, 0.09);
+    --control: rgba(255, 255, 255, 0.07);
+    --control-hover: rgba(255, 255, 255, 0.11);
+    --sidebar-active: rgba(255, 255, 255, 0.09);
+  }
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; font-family: var(--font); -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; }

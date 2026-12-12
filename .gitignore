@@ -1,0 +1,9 @@
+node_modules/
+dist/
+dist-electron/
+release/
+build/native/
+build/icon.iconset/
+*.log
+.DS_Store
+*.part

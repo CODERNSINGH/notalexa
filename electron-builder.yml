@@ -1,0 +1,45 @@
+appId: dev.notalexa.app
+productName: notalexa
+copyright: Copyright © 2026 notalexa contributors
+directories:
+  output: release
+  buildResources: build
+files:
+  - dist/**
+  - dist-electron/**
+  - package.json
+  - "!**/*.map"
+extraResources:
+  - from: build/native/notalexa-helper
+    to: native/notalexa-helper
+  - from: electron/native/piper_bridge.py
+    to: native/piper_bridge.py
+  - from: assets/icons
+    to: icons
+    filter: ["trayTemplate*.png"]
+asar: true
+mac:
+  target:
+    - target: dmg
+      arch: [arm64]
+    - target: zip
+      arch: [arm64]
+  icon: build/icon.icns
+  category: public.app-category.productivity
+  minimumSystemVersion: "13.0"
+  hardenedRuntime: true
+  gatekeeperAssess: false
+  entitlements: build/entitlements.mac.plist
+  entitlementsInherit: build/entitlements.mac.plist
+  # Signing identity is chosen by scripts/package.mjs (certificate if available, else ad-hoc "-").
+  # A certificate keeps macOS permissions (Input Monitoring) valid across rebuilds.
+  identity: "-"
+  artifactName: notalexa-${version}-arm64-mac.${ext}
+  extendInfo:
+    LSUIElement: true
+    NSMicrophoneUsageDescription: notalexa listens only while you hold the push-to-talk key, and transcribes your voice on this Mac.
+    LSApplicationCategoryType: public.app-category.productivity
+dmg:
+  title: notalexa
+  artifactName: notalexa-${version}-arm64.${ext}
+npmRebuild: false

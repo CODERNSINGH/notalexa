@@ -1,0 +1,258 @@
+/* ───────────────────────── Notch island ───────────────────────── */
+
+html, body.page-notch, #root {
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  overflow: hidden;
+  user-select: none;
+  cursor: default;
+}
+
+.stage { position: relative; width: 100%; height: 100%; }
+
+.island {
+  position: absolute;
+  top: 0;
+  background: var(--island-bg);
+  color: var(--island-text);
+  border-radius: 0 0 calc(var(--notch-h) * 0.3) calc(var(--notch-h) * 0.3);
+  overflow: visible;
+  transition:
+    width 0.5s var(--spring),
+    height 0.5s var(--spring),
+    left 0.5s var(--spring),
+    border-radius 0.5s var(--spring),
+    box-shadow 0.4s var(--ease);
+  will-change: width, height;
+  contain: layout style;
+}
+
+.island.open {
+  border-radius: 0 0 26px 26px;
+  box-shadow: 0 14px 40px -8px rgba(0, 0, 0, 0.55), 0 2px 10px rgba(0, 0, 0, 0.25);
+}
+
+/* Concave fillets where the island meets the top edge, like the hardware notch. */
+.island::before, .island::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  width: 10px;
+  height: 10px;
+  pointer-events: none;
+  transition: opacity 0.3s var(--ease);
+}
+.island::before { left: -10px; background: radial-gradient(circle at 0 100%, transparent 10px, var(--island-bg) 10.5px); }
+.island::after { right: -10px; background: radial-gradient(circle at 100% 100%, transparent 10px, var(--island-bg) 10.5px); }
+
+.island.closing-shape { transition-timing-function: var(--spring-out); }
+
+/* Inner wrapper clips content to the rounded island without clipping the fillets. */
+.island > .top-row, .island > .content { position: relative; z-index: 1; }
+
+.top-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  overflow: hidden;
+}
+
+.ear {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 100%;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 0.25s var(--ease) 0.12s;
+}
+.ear.left { padding-left: 22px; }
+.ear.right { justify-content: flex-end; padding-right: 22px; }
+.island.open .ear { opacity: 1; }
+
+.label {
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  background: var(--accent-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.content {
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(-6px) scale(0.98);
+  transform-origin: top center;
+  transition: opacity 0.22s var(--ease), transform 0.4s var(--spring);
+}
+.island.open .content { opacity: 1; transform: none; transition-delay: 0.1s; }
+
+/* ── listening ── */
+.listening { display: flex; justify-content: center; padding: 6px 0 14px; }
+.visualizer { display: block; }
+
+/* Recording dot: plain red, like a camera's REC light. Breathes slowly; a soft halo follows the voice. */
+.rec-dot {
+  --level: 0;
+  position: relative;
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+  background: #ff3b30;                                    /* macOS system red */
+  box-shadow: 0 0 0 calc(var(--level) * 4px) rgba(255, 59, 48, 0.22);
+  animation: rec-breathe 1.6s ease-in-out infinite;
+}
+@keyframes rec-breathe { 50% { opacity: 0.55; } }
+.listening-label { background: none; color: var(--island-text); font-weight: 500; }
+
+/* ── processing ── */
+.spinner-orb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, var(--accent-1), var(--accent-2), var(--accent-3), transparent 75%);
+  -webkit-mask: radial-gradient(circle, transparent 3.5px, #000 4px);
+  mask: radial-gradient(circle, transparent 3.5px, #000 4px);
+  animation: spin 0.9s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.brand-orb {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff 0%, var(--accent-1) 30%, var(--accent-2) 70%, var(--accent-3) 100%);
+}
+.brand-logo { width: 16px; height: 16px; display: block; }
+.error-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--danger); box-shadow: 0 0 8px rgba(255, 107, 107, 0.6); }
+
+.processing { padding: 2px 24px 16px; }
+.transcript {
+  margin: 0 0 8px;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--island-text);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  animation: rise 0.35s var(--spring);
+}
+.transcript.small { font-size: 12px; color: var(--island-text-3); -webkit-line-clamp: 1; margin-bottom: 6px; }
+
+.status-row { display: flex; align-items: center; gap: 8px; }
+.shimmer {
+  font-size: 12.5px;
+  font-weight: 500;
+  background: linear-gradient(90deg, var(--island-text-3) 0%, var(--island-text) 45%, var(--island-text-3) 90%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 1.6s linear infinite;
+}
+@keyframes shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+
+.dots { display: inline-flex; gap: 3px; }
+.dots i { width: 4px; height: 4px; border-radius: 50%; background: var(--accent-2); animation: bounce 1.1s var(--ease) infinite; }
+.dots i:nth-child(2) { animation-delay: 0.15s; background: var(--accent-3); }
+.dots i:nth-child(3) { animation-delay: 0.3s; background: var(--accent-1); }
+@keyframes bounce { 0%, 80%, 100% { transform: translateY(0); opacity: 0.5; } 40% { transform: translateY(-3px); opacity: 1; } }
+
+/* ── answer ── */
+.response { padding: 2px 24px 4px; }
+.answer {
+  max-height: 188px;
+  overflow-y: auto;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 8px, #000 calc(100% - 8px), transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 8px, #000 calc(100% - 8px), transparent 100%);
+}
+.answer::-webkit-scrollbar { display: none; }
+.answer p {
+  margin: 0;
+  padding: 6px 0;
+  font-family: var(--font-display);
+  font-size: 15px;
+  line-height: 1.45;
+  letter-spacing: -0.005em;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  animation: fadein 0.3s var(--ease);
+}
+.caret {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-left: 4px;
+  border-radius: 50%;
+  background: var(--accent-2);
+  vertical-align: middle;
+  animation: blink 0.9s ease-in-out infinite;
+}
+.notice { margin: 4px 0 0; font-size: 11.5px; color: var(--warn); }
+
+.actions { display: flex; align-items: center; justify-content: space-between; padding: 6px 16px 14px 20px; }
+
+.speaking { display: flex; align-items: center; gap: 3px; height: 16px; opacity: 0.35; transition: opacity 0.3s var(--ease); }
+.speaking.on { opacity: 1; }
+.speaking i {
+  width: 2px;
+  height: 16px;
+  border-radius: 1px;
+  background: #fff;
+  transform: scaleY(0.18);
+  transform-origin: center;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 13px;
+  background: var(--island-fill);
+  color: var(--island-text);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s var(--ease), transform 0.15s var(--ease);
+}
+.pill:hover { background: var(--island-fill-hover); }
+.pill:active { transform: scale(0.96); }
+
+.icon-btn {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: 50%;
+  background: var(--island-fill);
+  color: var(--island-text-2);
+  cursor: pointer;
+  transition: background 0.15s var(--ease), color 0.15s var(--ease);
+}
+.icon-btn:hover { background: var(--island-fill-hover); color: var(--island-text); }
+
+/* ── error ── */
+.error { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 4px 18px 16px 24px; }
+.error-title { margin: 0; font-size: 14px; font-weight: 600; }
+.error-hint { margin: 3px 0 0; font-size: 12px; line-height: 1.4; color: var(--island-text-2); }
+
+@keyframes rise { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@keyframes fadein { from { opacity: 0.4; } to { opacity: 1; } }
+
+/* Reduced motion / animations disabled in Settings */
+.no-anim *, .no-anim *::before, .no-anim *::after { transition: none !important; animation-duration: 0.001s !important; }
+@media (prefers-reduced-motion: reduce) {
+  .island, .content { transition-duration: 0.15s !important; }
+  .shimmer, .dots i, .spinner-orb { animation: none !important; }
+}
